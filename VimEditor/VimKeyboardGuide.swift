@@ -8,14 +8,14 @@ struct VimKeyboardGuide: View {
         var id: String { keys }
     }
 
-    private struct Section: Identifiable {
+    private struct GuideSection: Identifiable {
         let title: String
         let entries: [Entry]
         var id: String { title }
     }
 
-    private let sections: [Section] = [
-        Section(title: "Modes", entries: [
+    private let sections: [GuideSection] = [
+        GuideSection(title:"Modes", entries: [
             Entry(keys: "i", action: "Insert before the cursor"),
             Entry(keys: "a", action: "Insert after the cursor"),
             Entry(keys: "I", action: "Insert at the first non-blank character"),
@@ -24,7 +24,7 @@ struct VimKeyboardGuide: View {
             Entry(keys: "O", action: "Open a new line above and insert"),
             Entry(keys: "Esc", action: "Return to Normal mode (from Insert mode)"),
         ]),
-        Section(title: "Movement (Normal mode)", entries: [
+        GuideSection(title:"Movement (Normal mode)", entries: [
             Entry(keys: "h  j  k  l", action: "Left, down, up, right (arrow keys also work)"),
             Entry(keys: "w", action: "Start of the next word"),
             Entry(keys: "b", action: "Start of the previous word"),
@@ -34,7 +34,7 @@ struct VimKeyboardGuide: View {
             Entry(keys: "gg", action: "First line of the document"),
             Entry(keys: "G", action: "Last line (or 5G for line 5)"),
         ]),
-        Section(title: "Editing (Normal mode)", entries: [
+        GuideSection(title:"Editing (Normal mode)", entries: [
             Entry(keys: "x", action: "Delete the character under the cursor"),
             Entry(keys: "D", action: "Delete to the end of the line"),
             Entry(keys: "dd", action: "Delete the current line"),
@@ -47,14 +47,15 @@ struct VimKeyboardGuide: View {
             Entry(keys: "u", action: "Undo"),
             Entry(keys: "Ctrl-R", action: "Redo"),
         ]),
-        Section(title: "Counts and Cancel", entries: [
+        GuideSection(title:"Counts and Cancel", entries: [
             Entry(keys: "3j  5x  2dd", action: "Repeat a command with a number in front"),
             Entry(keys: "d3w", action: "Count can go before or after an operator"),
             Entry(keys: "Esc", action: "Cancel a pending count or operator"),
         ]),
-        Section(title: "Editor", entries: [
+        GuideSection(title:"Editor", entries: [
             Entry(keys: "Vim Mode button", action: "Toggle Vim controls on or off (off = standard editing)"),
-            Entry(keys: "Cmd-A  Cmd-C  Cmd-V", action: "Select all, copy, and paste work in both modes"),
+            Entry(keys: "Cmd-A  Cmd-C", action: "Select all and copy work in both modes"),
+            Entry(keys: "Cmd-V", action: "Paste works in Insert mode and in standard editing"),
         ]),
     ]
 
