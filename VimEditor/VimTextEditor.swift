@@ -6,6 +6,8 @@ struct VimTextEditor: NSViewRepresentable {
     @Binding var text: String
     var vimEnabled: Bool
     let status: EditorStatus
+    let controller: EditorController
+    let actions: EditorActions
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -33,7 +35,11 @@ struct VimTextEditor: NSViewRepresentable {
         textView.isAutomaticTextReplacementEnabled = false
         textView.delegate = context.coordinator
         textView.string = text
+        // Setting the string leaves the cursor at the end; start at the top like Vim.
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
         textView.status = status
+        textView.actions = actions
+        controller.textView = textView
         textView.setVimEnabled(vimEnabled)
 
         scrollView.documentView = textView
@@ -43,10 +49,12 @@ struct VimTextEditor: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? VimTextView else { return }
         // Only push text that changed outside the editor; typing already updates the binding.
+        // (For example a file was opened: start at the top with a fresh undo history.)
         if textView.string != text {
-            textView.string = text
+            textView.loadText(text)
         }
         textView.status = status
+        textView.actions = actions
         textView.setVimEnabled(vimEnabled)
     }
 
