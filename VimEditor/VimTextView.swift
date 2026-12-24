@@ -1,5 +1,11 @@
 import AppKit
 
+/// Modes available while Vim controls are enabled.
+enum VimMode {
+    case normal
+    case insert
+}
+
 /// Observable status shown in the status bar. Updated by `VimTextView`.
 @Observable
 final class EditorStatus {
@@ -177,8 +183,8 @@ final class VimTextView: NSTextView {
             if let target = motionTarget(for: key, count: n) {
                 setCursor(target)
             }
-        case "j": moveVertically(by: n)
-        case "k": moveVertically(by: -n)
+        case "j": moveVertically(downward: true, count: n)
+        case "k": moveVertically(downward: false, count: n)
         case "G": gotoLine(typed ?? Int.max)
         case "x":
             let info = lineInfo(at: cursor)
@@ -241,12 +247,13 @@ final class VimTextView: NSTextView {
         }
     }
 
-    private func moveVertically(by delta: Int, count n: Int = 1) {
+    /// Moves `n` lines down (`downward` true) or up, keeping the column where possible.
+    private func moveVertically(downward: Bool, count n: Int) {
         let ns = string as NSString
         let column = cursor - lineInfo(at: cursor).start
         var info = lineInfo(at: cursor)
         for _ in 0..<n {
-            if delta > 0 {
+            if downward {
                 guard info.next < ns.length else { break }
                 info = lineInfo(at: info.next)
             } else {
@@ -254,12 +261,8 @@ final class VimTextView: NSTextView {
                 info = lineInfo(at: info.start - 1)
             }
         }
-        // Keep the column if possible; setCursor clamps it to the line's end.
+        // setCursor clamps the column to the end of the line.
         setCursor(min(info.start + column, info.contentEnd))
-    }
-
-    private func moveVertically(by delta: Int) {
-        moveVertically(by: delta, count: abs(delta))
     }
 
     private func gotoLine(_ number: Int) {

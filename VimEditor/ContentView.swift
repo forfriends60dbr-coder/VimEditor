@@ -20,11 +20,14 @@ struct ContentView: View {
         }
         .toolbar {
             ToolbarItem {
-                Toggle(isOn: $vimEnabled) {
-                    Label("Vim Mode", systemImage: "keyboard")
+                // Vim controls are on by default; the toggle switches to standard editing.
+                HStack(spacing: 6) {
+                    Text("Vim Mode")
+                    Toggle("Vim Mode", isOn: $vimEnabled)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
                 }
-                .toggleStyle(.button)
-                .help("Turn Vim controls on or off (off = standard editing)")
+                .help("Vim controls (on by default); turn off for standard editing")
             }
             ToolbarItem {
                 Button {
